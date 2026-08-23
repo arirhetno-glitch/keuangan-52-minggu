@@ -1,0 +1,11 @@
+{
+  "name": "Keuangan 52 Minggu",
+  "short_name": "Keuangan52",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f7f7",
+  "theme_color": "#0f766e",
+  "lang": "id",
+  "description": "Pencatatan keuangan 52 minggu dengan input manual dan total otomatis.",
+  "icons": []
+}

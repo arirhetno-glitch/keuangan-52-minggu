@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.json">
+<title>Keuangan 52 Minggu</title>
+<style>
+:root{--bg:#f4f7f7;--card:#fff;--text:#17302d;--muted:#6b7b79;--accent:#0f766e;--danger:#b42318;--line:#dce5e3}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--text)}
+header{background:var(--accent);color:#fff;padding:22px 16px 18px;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:22px} header p{margin:5px 0 0;opacity:.9;font-size:13px}
+main{max-width:760px;margin:auto;padding:14px 12px 90px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px #17302d0b}
+.card h2{font-size:16px;margin:0 0 12px}.metric{font-size:20px;font-weight:750}.muted{color:var(--muted);font-size:12px}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center}.pill{padding:5px 9px;border-radius:999px;background:#e7f5f2;color:var(--accent);font-size:12px;font-weight:700}
+.progress{height:9px;background:#e6eceb;border-radius:99px;overflow:hidden;margin-top:8px}.bar{height:100%;background:var(--accent);width:0}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}input,select,button{font:inherit}
+input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#fff}
+button{border:0;border-radius:10px;padding:11px 14px;background:var(--accent);color:#fff;font-weight:700;cursor:pointer}.secondary{background:#e7f5f2;color:var(--accent)}.danger{background:#fdecea;color:var(--danger)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}th{color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:16px}.amount-in{color:#087443;font-weight:700}.amount-out{color:#b42318;font-weight:700}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;z-index:6}
+nav button{border-radius:0;background:#fff;color:var(--muted);flex:1;max-width:190px;padding:12px 5px;font-size:12px}nav button.active{color:var(--accent);font-weight:800}
+.section{display:none}.section.active{display:block}
+.small{font-size:11px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><h1>Keuangan 52 Minggu</h1><p>Catat manual • total otomatis • data tersimpan di HP</p></header>
+<main>
+<section id="dashboard" class="section active">
+  <div class="grid">
+    <div class="card"><div class="muted">Total pemasukan</div><div id="totalIn" class="metric">Rp0</div></div>
+    <div class="card"><div class="muted">Total pengeluaran</div><div id="totalOut" class="metric">Rp0</div></div>
+    <div class="card"><div class="muted">Saldo</div><div id="balance" class="metric">Rp0</div></div>
+    <div class="card"><div class="muted">Minggu tercatat</div><div id="weeks" class="metric">0/52</div></div>
+  </div>
+  <div class="card">
+    <div class="row"><h2>Target utama</h2><span class="pill">52 minggu</span></div>
+    <div id="goals"></div>
+  </div>
+  <div class="card">
+    <h2>Ringkasan kategori</h2>
+    <div id="summary"></div>
+  </div>
+</section>
+
+<section id="input" class="section">
+  <div class="card">
+    <h2>Tambah transaksi</h2>
+    <label>Jenis</label><select id="type"><option value="income">Pemasukan</option><option value="expense">Pengeluaran</option><option value="saving">Alokasi/Tabungan</option></select>
+    <label>Kategori</label><select id="category">
+      <option>Anak</option><option>Dana Darurat</option><option>Dana Nikah</option><option>Modal Usaha</option><option>Kebutuhan Pribadi/Transport</option><option>Lainnya</option>
+    </select>
+    <label>Nominal (Rp)</label><input id="amount" inputmode="numeric" placeholder="Contoh: 200000">
+    <label>Tanggal</label><input id="date" type="date">
+    <label>Catatan</label><input id="note" placeholder="Opsional">
+    <div class="actions"><button onclick="addTx()">Simpan transaksi</button><button class="secondary" onclick="setWeeklyExample()">Isi Rp800.000</button></div>
+    <p class="small muted">Nominal bebas. Aplikasi tidak memaksa pembagian mingguan.</p>
+  </div>
+</section>
+
+<section id="history" class="section">
+  <div class="card"><h2>Riwayat transaksi</h2><div id="historyTable"></div></div>
+</section>
+
+<section id="targets" class="section">
+  <div class="card">
+    <h2>Target 1 tahun</h2>
+    <p class="muted">Target dapat Anda ubah kapan saja.</p>
+    <div id="targetForm"></div>
+    <button onclick="saveGoals()">Simpan target</button>
+  </div>
+</section>
+</main>
+<nav>
+  <button class="active" onclick="show('dashboard',this)">🏠<br>Dashboard</button>
+  <button onclick="show('input',this)">➕<br>Transaksi</button>
+  <button onclick="show('history',this)">📋<br>Riwayat</button>
+  <button onclick="show('targets',this)">🎯<br>Target</button>
+</nav>
+<script>
+const KEY='keuangan52_data_v1';
+const defaultGoals={
+  'Anak':10400000,'Dana Darurat':7800000,'Dana Nikah':7800000,'Modal Usaha':10400000
+};
+let db=JSON.parse(localStorage.getItem(KEY)||'null')||{transactions:[],goals:defaultGoals};
+const rp=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(n||0);
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function show(id,btn){document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');render()}
+function addTx(){
+  const amount=Number(document.getElementById('amount').value.replace(/\D/g,'')); if(!amount){alert('Masukkan nominal.');return}
+  db.transactions.push({id:Date.now(),type:document.getElementById('type').value,category:document.getElementById('category').value,amount,date:document.getElementById('date').value||new Date().toISOString().slice(0,10),note:document.getElementById('note').value});
+  document.getElementById('amount').value='';document.getElementById('note').value='';save();alert('Transaksi tersimpan.');
+}
+function setWeeklyExample(){document.getElementById('amount').value='800000';document.getElementById('type').value='income'}
+function total(type){return db.transactions.filter(t=>t.type===type).reduce((a,t)=>a+t.amount,0)}
+function catTotal(cat){return db.transactions.filter(t=>t.category===cat && (t.type==='saving'||t.type==='expense')).reduce((a,t)=>a+t.amount,0)}
+function render(){
+  const ti=total('income'),to=total('expense'),ts=total('saving');
+  totalIn.textContent=rp(ti);totalOut.textContent=rp(to);balance.textContent=rp(ti-to-ts);
+  const weeks=new Set(db.transactions.map(t=>{let d=new Date(t.date);let start=new Date(d.getFullYear(),0,1);return Math.min(52,Math.floor((d-start)/604800000)+1)})); 
+  document.getElementById('weeks').textContent=weeks.size+'/52';
+  goals.innerHTML=Object.entries(db.goals).map(([k,v])=>{let got=catTotal(k),p=v?Math.min(100,got/v*100):0;return `<div style="margin:12px 0"><div class="row"><span>${esc(k)}</span><span>${rp(got)} / ${rp(v)}</span></div><div class="progress"><div class="bar" style="width:${p}%"></div></div><div class="muted">${p.toFixed(1)}%</div></div>`}).join('');
+  const cats=['Anak','Dana Darurat','Dana Nikah','Modal Usaha','Kebutuhan Pribadi/Transport','Lainnya'];
+  summary.innerHTML=cats.map(c=>`<div class="row" style="padding:7px 0"><span>${esc(c)}</span><b>${rp(catTotal(c))}</b></div>`).join('');
+  historyTable.innerHTML=db.transactions.length?`<table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Kategori</th><th>Nominal</th><th></th></tr></thead><tbody>${[...db.transactions].sort((a,b)=>b.date.localeCompare(a.date)).map(t=>`<tr><td>${esc(t.date)}</td><td>${t.type==='income'?'Masuk':t.type==='expense'?'Keluar':'Alokasi'}</td><td>${esc(t.category)}</td><td class="${t.type==='income'?'amount-in':'amount-out'}">${rp(t.amount)}</td><td><button class="danger" style="padding:6px 8px" onclick="delTx(${t.id})">Hapus</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Belum ada transaksi.</div>';
+  targetForm.innerHTML=Object.entries(db.goals).map(([k,v])=>`<label>${esc(k)}</label><input data-goal="${esc(k)}" value="${v}" inputmode="numeric">`).join('');
+}
+function delTx(id){if(confirm('Hapus transaksi ini?')){db.transactions=db.transactions.filter(t=>t.id!==id);save()}}
+function saveGoals(){document.querySelectorAll('[data-goal]').forEach(i=>db.goals[i.dataset.goal]=Number(i.value.replace(/\D/g,''))||0);save();alert('Target disimpan.')}
+document.getElementById('date').value=new Date().toISOString().slice(0,10);
+render();
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
